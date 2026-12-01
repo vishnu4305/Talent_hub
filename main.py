@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 import config
-import models  # noqa: F401  (registers the tables on Base)
+import models 
 from database import Base, engine
 from deps import NotAuthenticated
 from routers import auth, candidate, employer, public
@@ -19,13 +19,10 @@ logging.basicConfig(level=logging.INFO)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     if config.AUTO_CREATE_TABLES:
-        Base.metadata.create_all(bind=engine)  # only creates tables that are missing
+        Base.metadata.create_all(bind=engine)  
     yield
 
-# No /docs, /redoc or /openapi.json: this is a server-rendered site, not a public API.
 app = FastAPI(title="TalentHub", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
-
-# Login state lives in a *signed* cookie: it can't be edited or forged without SECRET_KEY.
 app.add_middleware(
     SessionMiddleware,
     secret_key=config.SECRET_KEY,
