@@ -20,31 +20,6 @@ Generate a `SECRET_KEY` with `python -c "import secrets; print(secrets.token_url
 mysql -u job -p jobportal < migrations/001_security_and_integrity.sql
 ```
 
-New databases need nothing: tables are created on first start.
-
-**Want to see the UI with data?** Optional demo content (30 jobs, 3 candidates, applications in every
-status, a filled tracker). Safe to re-run, and removable:
-
-```bash
-mysql -u job -p jobportal < migrations/002_demo_data.sql          # add
-mysql -u job -p jobportal < migrations/002_demo_data_remove.sql   # remove (real users untouched)
-```
-
-Demo logins (password `Demo@12345`): candidates `demo_aisha`, `demo_rahul`, `demo_meera`;
-employers `demo_technova` (3 applicants on one job), `demo_brightpath`, `demo_cloudkart`,
-`demo_medicore`, `demo_finedge`.
-
-**Password-reset emails:** with `SMTP_HOST` empty (development) the reset link is printed in the
-server log instead of being emailed.
-
-## Tests
-
-```bash
-pip install -r requirements-dev.txt
-pytest                                   # uses a temporary SQLite database
-TEST_DATABASE_URL='mysql+mysqlconnector://user:pass@localhost/jobportal_test' pytest   # or real MySQL
-```
-
 ## Project layout
 
 ```

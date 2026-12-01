@@ -58,8 +58,34 @@
 </main>
 
 <footer class="footer">
-  <div class="container">&copy; 2026 TalentHub. Find opportunities that move you forward.
-  </div>
+    <div class="container">
+        <div class="footer-content">
+
+            <div class="footer-brand">
+                <h2>TalentHub<span>.</span></h2>
+                <p>Connecting talent with opportunities. Find work, discover projects, and grow your career.</p>
+            </div>
+
+            <div class="footer-links">
+                <h3>Explore</h3>
+                <a href="#">Find Jobs</a>
+                <a href="#">Find Talent</a>
+                <a href="#">Browse Projects</a>
+            </div>
+
+            <div class="footer-links">
+                <h3>Company</h3>
+                <a href="#">About Us</a>
+                <a href="#">Contact Us</a>
+                <a href="#">Help Center</a>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2026 TalentHub. All rights reserved.</p>
+            <p>Made for talent. Built for opportunities.</p>
+        </div>
+    </div>
 </footer>
 
 {% if not request.session.get('candidate_id') and not request.session.get('employee_id') %}
@@ -85,7 +111,6 @@
   </div>
 </div>
 {% endif %}
-
 <script src="{{ url_for('static', path='js/app.js') }}" defer></script>
 </body>
 </html>
