@@ -1,35 +1,23 @@
-{% extends "base.html" %}{% block title %}Post a Job{% endblock %} {% block
-content %}
+{% extends "base.html" %}{% block title %}{{ heading }}{% endblock %} {% block content %}
 <section class="auth-section">
   <div class="auth-card wide-card">
     <p class="eyebrow">EMPLOYER SPACE</p>
-    <h1>Post a new job</h1>
+    <h1>{{ heading }}</h1>
     {% if message %}
-    <div class="notice">{{ message }}</div>
+    <div class="notice error">{{ message }}</div>
     {% endif %}
-    <form action="/employer/post-job" method="post" class="form-stack">
-      <label>Job title<input name="title" required /></label>
-      <label
-        >Job description<textarea
-          name="description"
-          rows="6"
-          required
-        ></textarea></label>
-      <label>Location<input name="location" required /></label>
-      <label
-        >Job type<select name="job_type" required>
+    <form action="{{ form_action }}" method="post" class="form-stack">
+<input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+      <label>Job title<input name="title" maxlength="150" data-counter value="{{ form.title or '' }}" required /></label>
+      <label>Job description<textarea name="description" rows="6" required>{{ form.description or '' }}</textarea></label>
+      <label>Location<input name="location" maxlength="100" data-counter value="{{ form.location or '' }}" required /></label>
+      <label>Job type<select name="job_type" required>
           <option value="">Select type</option>
-          <option>Full Time</option>
-          <option>Part Time</option>
-          <option>Internship</option>
-          <option>Contract</option>
+          {% for t in job_types %}<option {% if form.job_type == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
         </select></label>
-      <label
-        >Salary<input
-          name="salary"
-          placeholder="e.g. ₹3–5 LPA"
-          required /></label>
-      <button class="btn btn-primary">Publish job</button>
+      <label>Salary<input name="salary" maxlength="20" data-counter value="{{ form.salary or '' }}" placeholder="e.g. ₹3–5 LPA" required /></label>
+      <button class="btn btn-primary">{{ submit_label }}</button>
+      {% if job %}<a class="text-link" href="/employer/dashboard">Cancel</a>{% endif %}
     </form>
   </div>
 </section>

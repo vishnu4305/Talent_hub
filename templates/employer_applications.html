@@ -1,101 +1,71 @@
-
 {% extends "base.html" %}
-
 {% block title %}Applicants | TalentHub{% endblock %}
-
 {% block content %}
-
 <section class="section dashboard-bg">
     <div class="container">
-
         <p class="eyebrow">APPLICANT MANAGEMENT</p>
-
         <h1>Applicants for {{ job.title }}</h1>
-
         <div class="panel">
-
             {% for application, candidate in applications %}
-
-            <div class="applicant-card">
-
+            <div class="applicant-card" data-status="{{ application.status }}"
+                data-search="{{ (candidate.full_name ~ ' ' ~ candidate.email ~ ' ' ~ (candidate.skills or ''))|lower }}">
                 <div>
-                    <h2>{{ candidate.full_name }}</h2>
-
+                    <div class="applicant-head">
+                        <h2>{{ candidate.full_name }}</h2>
+                        <span class="status-pill status-{{ application.status|lower }}">{{ application.status }}</span>
+                    </div>
                     <p>
                         {{ candidate.email }} · {{ candidate.phone }}
                     </p>
-
-                    <p>
-                        Skills: {{ candidate.skills }}
-                    </p>
-
+                    {% set skill_list = (candidate.skills or '').split(',') %}
+                    <div class="skill-list">
+                        {% for skill in skill_list if skill.strip() %}<span class="skill-chip">{{ skill.strip() }}</span>{% endfor %}
+                    </div>
                     <p>
                         Experience: {{ candidate.experience_years }} years
                     </p>
-
                     <small>
                         Applied: {{ application.applied_on }}
                     </small>
-
-                    <p>
-                        Current status:
-                        <b>{{ application.status }}</b>
-                    </p>
                 </div>
-
                 <form
                     action="/employer/application/{{ application.application_id }}/status"
                     method="post"
                     class="status-form"
                 >
-
+<input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
                     <select name="status" required>
-
                         <option value="Applied"
                             {% if application.status == "Applied" %}selected{% endif %}>
                             Applied
                         </option>
-
                         <option value="Shortlisted"
                             {% if application.status == "Shortlisted" %}selected{% endif %}>
                             Shortlisted
                         </option>
-
                         <option value="Rejected"
                             {% if application.status == "Rejected" %}selected{% endif %}>
                             Rejected
                         </option>
-
                         <option value="Hired"
                             {% if application.status == "Hired" %}selected{% endif %}>
                             Hired
                         </option>
-
                     </select>
-
                     <button type="submit" class="btn btn-primary">
                         Update Status
                     </button>
-
                 </form>
-
             </div>
-
             {% else %}
-
                 <p class="muted">
                     No candidates have applied for this job yet.
                 </p>
-
             {% endfor %}
-
         </div>
-
         <a href="/employer/dashboard" class="text-link">
             ← Back to dashboard
         </a>
-
     </div>
 </section>
-
 {% endblock %}

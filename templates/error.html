@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} | TalentHub{% endblock %}
+{% block content %}
+<section class="auth-section">
+  <div class="auth-card">
+    <p class="eyebrow">ERROR {{ status_code }}</p>
+    <h1>{{ heading }}</h1>
+    <p class="muted">{{ detail }}</p>
+    <a class="btn btn-primary" href="/">Back to home</a>
+  </div>
+</section>
+{% endblock %}

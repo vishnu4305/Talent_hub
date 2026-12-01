@@ -3,10 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1769d2">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23102a43'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Arial' font-weight='700' text-anchor='middle' fill='%23fff'%3ET%3C/text%3E%3C/svg%3E">
+  {% block head %}{% endblock %}
   <title>{% block title %}TalentHub{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 {% set path = request.url.path %}
 <header class="site-header">
   <div class="container site-nav">
@@ -22,19 +26,19 @@
       <a href="/jobs" {% if path == '/jobs' or path.startswith('/job/') %}aria-current="page"{% endif %}>Jobs</a>
       <a href="/categories" {% if path == '/categories' %}aria-current="page"{% endif %}>Categories</a>
       <a href="/companies" {% if path == '/companies' %}aria-current="page"{% endif %}>Companies</a>
-      <a href="/about" {% if path == '/about' %}aria-current="page"{% endif %}>About</a>
       <a href="/contact" {% if path == '/contact' %}aria-current="page"{% endif %}>Contact</a>
     </nav>
     <div class="nav-auth">
-      {% if request.cookies.get('employee_id') %}
+      {% if request.session.get('employee_id') %}
         <a class="nav-link" href="/employer/dashboard">Dashboard</a>
         <a class="btn btn-primary btn-nav" href="/employer/post-job">Post a Job</a>
-        <a class="nav-link" href="/employer/logout">Log out</a>
-      {% elif request.cookies.get('candidate_id') %}
+        <form action="/logout" method="post" class="inline-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}"><button type="submit" class="nav-link nav-link-button">Log out</button></form>
+      {% elif request.session.get('candidate_id') %}
         <a class="nav-link" href="/dashboard">Dashboard</a>
-        <a class="nav-link" href="/logout">Log out</a>
+        <form action="/logout" method="post" class="inline-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}"><button type="submit" class="nav-link nav-link-button">Log out</button></form>
       {% else %}
-        <a class="nav-link" href="/employer/login">Employers</a>
         <a class="btn btn-outline btn-nav" href="/login">Log in</a>
         <a class="btn btn-primary btn-nav" href="/register">Register</a>
       {% endif %}
@@ -43,12 +47,45 @@
   </div>
 </header>
 
-<main>{% block content %}{% endblock %}</main>
+<main id="main">
+  {% set flashes = pop_flashes(request) %}
+  {% if flashes %}
+  <div class="container flash-stack" aria-live="polite">
+    {% for category, text in flashes %}<div class="notice {{ category }}" role="status">{{ text }}</div>{% endfor %}
+  </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
 
 <footer class="footer">
   <div class="container">&copy; 2026 TalentHub. Find opportunities that move you forward.
   </div>
 </footer>
 
+{% if not request.session.get('candidate_id') and not request.session.get('employee_id') %}
+{% set modal_open = request.query_params.get('login') == 'required' %}
+{% set modal_next = safe_next(request.query_params.get('next')) %}
+<div class="login-modal" id="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-modal-title"{% if not modal_open %} hidden{% endif %}>
+  <a class="login-modal-backdrop" href="/" data-login-close tabindex="-1" aria-label="Close login window"></a>
+  <div class="login-modal-card">
+    <a class="login-modal-close" href="/" data-login-close aria-label="Close login window">&times;</a>
+    <p class="eyebrow">LOGIN REQUIRED</p>
+    <h2 id="login-modal-title">Log in to continue</h2>
+    <p class="muted">Please sign in to browse jobs, categories and companies.</p>
+    <form action="/login" method="post" class="form-stack">
+<input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+      <input type="hidden" name="next" value="{{ modal_next }}" data-login-next>
+      <label>Username<input name="username" autocomplete="username" required></label>
+      <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+      <button class="btn btn-primary" type="submit">Log in</button>
+    </form>
+    <p class="form-foot"><a href="/forgot-password?role=candidate">Forgot password?</a></p>
+    <a class="btn btn-outline auth-switch" href="/employer/login{% if modal_next %}?next={{ modal_next|urlencode }}{% endif %}" data-employer-login>Employer login</a>
+    <p class="form-foot">New to TalentHub? <a href="/register">Create an account</a></p>
+  </div>
+</div>
+{% endif %}
+
+<script src="{{ url_for('static', path='js/app.js') }}" defer></script>
 </body>
 </html>

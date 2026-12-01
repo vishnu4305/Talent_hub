@@ -1,10 +1,6 @@
-
 {% extends "base.html" %}
-
 {% block title %}My Job Tracker | TalentHub{% endblock %}
-
 {% block content %}
-
 <section class="page-banner tracker-banner">
     <div class="container">
         <p class="eyebrow">CANDIDATE WORKSPACE</p>
@@ -15,34 +11,19 @@
         </p>
     </div>
 </section>
-
 <section class="section dashboard-bg">
     <div class="container">
-
-        {% if message %}
-        <div class="notice success">{{ message }}</div>
-        {% endif %}
-
-        <!-- TRACKER SUMMARY -->
         <div class="tracker-summary-grid">
-
             {% for label in ['Wishlist', 'Applied', 'Interview', 'Offer', 'Rejected'] %}
-
-            <a
-                class="tracker-summary-card {% if selected_status == label %}active{% endif %}"
-                href="/tracker?status={{ label }}"
-            >
+            <a class="tracker-summary-card {% if selected_status == label %}active{% endif %}"
+                href="/tracker?status={{ label }}">
                 <span>{{ label }}</span>
                 <strong>{{ summary.get(label, 0) }}</strong>
             </a>
-
             {% endfor %}
-
         </div>
-
         <!-- TRACKER TOOLBAR -->
         <div class="tracker-toolbar">
-
             <div>
                 <h2>
                     {% if selected_status %}
@@ -51,20 +32,15 @@
                         All tracked jobs
                     {% endif %}
                 </h2>
-
                 <p>
                     {{ tracked_jobs|length }} item(s) shown ·
                     {{ total_tracked }} total
                 </p>
             </div>
-
             <a class="text-link" href="/tracker">View all</a>
-
         </div>
-
         <!-- ADD EXTERNAL JOB -->
         <div class="tracker-add-panel">
-
             <div>
                 <h3>Add an external job</h3>
                 <p>
@@ -72,199 +48,147 @@
                     or company career pages.
                 </p>
             </div>
-
             <form
                 action="/my-tracker/add-external"
                 method="post"
-                class="tracker-add-form"
-            >
-
+                class="tracker-add-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
                 <input
                     name="role"
                     placeholder="Job title / role"
-                    required
-                >
-
+                    required >
                 <input
                     name="company"
                     placeholder="Company name"
-                    required
-                >
-
+                    required >
                 <input
                     name="source"
                     placeholder="Source (e.g. LinkedIn)"
-                    value="Manual"
-                >
-
+                    value="Manual" >
                 <input
                     name="notes"
-                    placeholder="Notes (optional)"
-                >
-
+                    placeholder="Notes (optional)" >
                 <button class="btn btn-primary" type="submit">
                     Add to Tracker
                 </button>
-
             </form>
-
         </div>
-
         <!-- TRACKED JOB LIST -->
         <div class="tracker-list">
-
             {% for item in tracked_jobs %}
-
-            <article class="tracker-job-card">
-
+            <article class="tracker-job-card"
+                data-id="{{ item.tracked_id }}"
+                data-status="{{ item.status }}"
+                data-managed="{{ 1 if item.job_id else 0 }}"
+                data-role="{{ item.role }}"
+                data-company="{{ item.company }}"
+                data-source="{{ item.source or '' }}"
+                data-notes="{{ item.notes or '' }}"
+                {% if item.job_id %}data-href="/job/{{ item.job_id }}"{% endif %}>
                 <!-- JOB INFORMATION -->
                 <div class="tracker-job-main">
-
                     <div class="company-mark">
                         {{ item.company[:1]|upper }}
                     </div>
-
                     <div>
-
                         <h3>{{ item.role }}</h3>
-
                         <p>
                             {{ item.company }}
                             <span>·</span>
                             {{ item.source }}
-
                             {% if item.applied_date %}
                             <span> · Applied {{ item.applied_date }}</span>
                             {% endif %}
                         </p>
-
                         <span class="status-pill status-{{ item.status|lower }}">
                             {{ item.status }}
                         </span>
-
                     </div>
-
                 </div>
-
                 <!-- JOB CONTROLS -->
                 <div class="tracker-job-controls">
-
                     <form
                         action="/my-tracker/update/{{ item.tracked_id }}"
                         method="post"
-                        class="tracker-update-form"
-                    >
-
+                        class="tracker-update-form" >
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
                         <label>
                             Status
-
                             {% if item.job_id %}
-
                                 <input
                                     type="hidden"
                                     name="status"
                                     value="{{ item.status }}"
                                 >
-
                                 <span class="tracker-managed-status">
                                     {{ item.status }}
                                 </span>
-
                             {% else %}
-
                                 <select name="status">
-
                                     {% for status_option in
                                     ['Wishlist', 'Applied', 'Interview', 'Offer', 'Rejected'] %}
-
                                     <option
                                         value="{{ status_option }}"
                                         {% if item.status == status_option %}selected{% endif %}
                                     >
                                         {{ status_option }}
                                     </option>
-
                                     {% endfor %}
-
                                 </select>
-
                             {% endif %}
-
                         </label>
-
                         {% if item.job_id %}
-
                         <a
                             class="btn btn-outline tracker-view-job"
                             href="/job/{{ item.job_id }}"
                         >
                             View Job
                         </a>
-
                         {% endif %}
-
                         <!-- NOTES -->
                         <label class="tracker-notes-label">
                             Notes
-
                             <input
                                 name="notes"
                                 value="{{ item.notes or '' }}"
                                 placeholder="Add a reminder or note"
                             >
                         </label>
-
                         <button class="btn btn-outline" type="submit">
                             Update
                         </button>
-
                     </form>
-
                     <!-- REMOVE JOB -->
                     <form
                         action="/my-tracker/delete/{{ item.tracked_id }}"
                         method="post"
-                        onsubmit="return confirm('Remove this job from your tracker?');"
+                        data-confirm="Remove this job from your tracker?"
                     >
-
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
                         <button
                             class="btn btn-danger-outline"
                             type="submit"
                         >
-                            Remove
+                        Remove
                         </button>
-
                     </form>
-
                 </div>
-
             </article>
-
             {% else %}
-
             <!-- EMPTY STATE -->
             <div class="tracker-empty">
-
                 <div class="tracker-empty-icon">☆</div>
-
                 <h3>Your tracker is empty</h3>
-
                 <p>
                     Save a job from the Jobs page or add an external
                     opportunity above.
                 </p>
-
                 <a class="btn btn-primary" href="/jobs">
                     Explore jobs
                 </a>
-
             </div>
-
             {% endfor %}
-
         </div>
-
     </div>
 </section>
-
 {% endblock %}

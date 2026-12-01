@@ -1,12 +1,16 @@
-# Python cache
+# Secrets
+.env
+
+# Python / virtualenv
+env/
+venv/
+.venv/
 __pycache__/
 *.pyc
-*.pyo
-*.pyd
+.pytest_cache/
 
-# Virtual environment
-venv/
-env/
-.venv/
-.env
+# Local files
+*.db
+uploads/
 .vscode/
+.idea/

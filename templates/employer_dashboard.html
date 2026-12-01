@@ -26,13 +26,32 @@ block content %}
         <div>
           <h3>{{ job.title }}</h3>
           <p>{{ job.location }} · {{ job.job_type }} · {{ job.salary }}</p>
-          <small>Status: {{ job.status }}</small>
+          <small>
+            <span class="badge {% if job.status == 'Open' %}badge-open{% else %}badge-closed{% endif %}">{{ job.status }}</span>
+            · {{ applicant_counts.get(job.job_id, 0) }} applicant(s)
+          </small>
         </div>
-        <a
-          class="btn btn-outline"
-          href="/employer/job/{{ job.job_id }}/applications"
-          >View applicants</a
-        >
+        <div class="job-actions">
+          <a class="btn btn-outline" href="/employer/job/{{ job.job_id }}/applications">View applicants</a>
+          <a class="btn btn-outline" href="/employer/job/{{ job.job_id }}/edit">Edit</a>
+          {% if job.status == 'Open' %}
+          <form action="/employer/job/{{ job.job_id }}/close" method="post" class="inline-form" data-confirm="Close this job? It will disappear from search.">
+<input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+            <button class="btn btn-outline" type="submit">Close</button>
+          </form>
+          {% else %}
+          <form action="/employer/job/{{ job.job_id }}/reopen" method="post" class="inline-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+            <button class="btn btn-outline" type="submit">Reopen</button>
+          </form>
+          {% endif %}
+          {% if not applicant_counts.get(job.job_id, 0) %}
+          <form action="/employer/job/{{ job.job_id }}/delete" method="post" class="inline-form" data-confirm="Delete this job permanently?">
+<input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+            <button class="btn btn-danger" type="submit">Delete</button>
+          </form>
+          {% endif %}
+        </div>
       </div>
       {% else %}
       <p class="muted">You haven't posted any jobs yet.</p>

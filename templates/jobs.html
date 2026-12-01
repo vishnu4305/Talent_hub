@@ -22,11 +22,7 @@
       <input name="location" value="{{ location }}" placeholder="City or location"/>
       <button class="btn btn-primary">Search</button>
     </form>
-    {% if request.query_params.get('tracker_message') %}
-    <div class="notice success">
-      {{ request.query_params.get('tracker_message') }}
-    </div>
-    {% endif %} {% if job_type or company %}
+    {% if job_type or company %}
     <p class="filter-note">
       Filtered by: {% if job_type %}<strong>{{ job_type }}</strong>
       {% endif %}{% if job_type and company %} · {% endif %}
@@ -35,9 +31,12 @@
     </p>
     {% endif %}
     <p class="results-count">{{ jobs|length }} matching job(s)</p>
-    <div class="job-grid">
+    <div class="job-grid" data-job-browser>
       {% for job, company in jobs %}
-      <article class="job-card">
+      <article class="job-card" data-type="{{ job.job_type or '' }}"
+        data-title="{{ job.title|lower }}"
+        data-search="{{ (job.title ~ ' ' ~ company ~ ' ' ~ (job.location or ''))|lower }}"
+        data-posted="{{ job.posted_on.isoformat() if job.posted_on else '' }}">
         <div class="company-mark">{{ company[:1]|upper }}</div>
         <h3>{{ job.title }}</h3>
         <p class="company-name">{{ company }}</p>
@@ -45,8 +44,9 @@
           <span>{{ job.location }}</span><span>{{ job.job_type }}</span>
         </div>
         <p class="salary">{{ job.salary or 'Salary not specified' }}</p>
+        {% if job.posted_on %}<p class="posted"><time datetime="{{ job.posted_on.isoformat() }}">{{ job.posted_on.strftime('%d %b %Y') }}</time></p>{% endif %}
         <div class="job-card-actions">
-          {% if request.cookies.get('candidate_id') %} {% if job.job_id in
+          {% if request.session.get('candidate_id') %} {% if job.job_id in
           applied_job_ids %}
           <button
             class="btn btn-applied"
@@ -55,18 +55,21 @@
             Applied </button>
             {% else %}
           <form action="/job/{{ job.job_id }}/apply" method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
             <button class="btn btn-primary" type="submit">Apply</button>
           </form>
           {% endif %} {% if job.job_id in saved_job_ids %}
           <form action="/my-tracker/save/{{ job.job_id }}" method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
             <button class="btn btn-saved" type="submit">♥ Saved</button>
           </form>
           {% elif job.job_id not in applied_job_ids %}
           <form action="/my-tracker/save/{{ job.job_id }}" method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
             <button class="btn btn-outline" type="submit">♡ Save job</button>
           </form>
           {% else %}<span class="saved-note">In your tracker</span>{% endif %}
-          {% elif not request.cookies.get('employee_id') %}<a
+          {% elif not request.session.get('employee_id') %}<a
             class="btn btn-primary"
             href="/login"
             >Login to apply</a

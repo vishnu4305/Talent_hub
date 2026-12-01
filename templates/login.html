@@ -9,6 +9,8 @@ content %}
     <div class="notice">{{ message }}</div>
     {% endif %}
     <form action="/login" method="post" class="form-stack">
+<input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
       <label>Username<input name="username" required /></label
       ><label>Password<input type="password" name="password" required /></label
       ><button class="btn btn-primary">Login</button>
@@ -16,6 +18,7 @@ content %}
     <p class="form-foot">
       <a href="/forgot-password?role=candidate">Forgot password?</a>
     </p>
+    <a class="btn btn-outline auth-switch" href="/employer/login{% if next %}?next={{ next|urlencode }}{% endif %}">Employer login</a>
     <p class="form-foot">
       New to TalentHub? <a href="/register">Create an account</a>
     </p>

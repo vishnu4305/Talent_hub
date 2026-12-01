@@ -8,6 +8,7 @@ block content %}
     <div class="notice">{{ message }}</div>
     {% endif %}
     <form action="/employer/register" method="post" class="form-stack">
+<input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
       <label>Company name<input name="company_name" required /></label
       ><label>Username<input name="username" required /></label
       ><label>Company email<input type="email" name="email" required /></label
@@ -16,6 +17,9 @@ block content %}
           type="password"
           name="password"
           minlength="8"
+          maxlength="128"
+          autocomplete="new-password"
+          data-strength
           required /></label
       ><label
         >Phone number<input name="phone" pattern="[0-9]{10}" required /></label
